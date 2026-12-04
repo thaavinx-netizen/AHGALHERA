@@ -32,6 +32,7 @@ let state = {
   player: null, // { room, state, receivedAt }
   playerExpanded: false,
   playerShowVideo: false,
+  playerJoined: false, // cada um escolhe entrar na música da sala
   modal: null, // settings | admin | share
   toasts: [],
   ctxMenu: null,

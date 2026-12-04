@@ -562,7 +562,7 @@ class Voice {
     await this.disconnectRoom();
     if (!local) send({ t: 'leave' });
     if (wasIn) sounds.play('leave');
-    setState({ currentRoom: null, voiceStatus: 'off', streams: [], watching: [], speaking: new Set(), player: null, playerExpanded: false });
+    setState({ currentRoom: null, voiceStatus: 'off', streams: [], watching: [], speaking: new Set(), player: null, playerExpanded: false, playerJoined: false, playerShowVideo: false });
     this.releaseMicIfIdle();
     this.sendVoiceState();
   }

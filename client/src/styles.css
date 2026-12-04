@@ -1554,3 +1554,10 @@ select:focus {
     width: 20%;
   }
 }
+
+.join-music {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}

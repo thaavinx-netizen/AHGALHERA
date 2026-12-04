@@ -58,10 +58,11 @@ function useYouTubeSync(hostRef) {
     function sync() {
       const pl = playerRef.current;
       if (!pl || !readyRef.current || !pl.getPlayerState) return;
-      const { player: p, settings, deafened } = getState();
+      const { player: p, settings, deafened, playerJoined } = getState();
       pl.setVolume(deafened ? 0 : settings.musicVolume);
       const cur = p && p.state.queue[p.state.index];
-      if (!cur) {
+      // Só toca para quem clicou em "Juntar-se".
+      if (!cur || !playerJoined) {
         if (loadedRef.current) {
           pl.stopVideo();
           loadedRef.current = null;
@@ -92,7 +93,7 @@ function useYouTubeSync(hostRef) {
     // Reage na hora quando o estado do player ou o volume mudam.
     const unsub = subscribe(() => {
       const s = getState();
-      const key = s.player?.state.serverTime + ':' + s.settings.musicVolume + ':' + s.deafened;
+      const key = s.player?.state.serverTime + ':' + s.settings.musicVolume + ':' + s.deafened + ':' + s.playerJoined;
       if (key !== last) {
         last = key;
         sync();
@@ -152,6 +153,7 @@ function AddBox() {
     setBusy(true);
     try {
       if (isUrl) {
+        setState({ playerJoined: true });
         const r = await request({ t: 'player.add', text: t }, 60000);
         toast(r.count ? (r.count > 1 ? `${r.count} músicas adicionadas` : 'Adicionada na fila') : 'Não achei esse vídeo', r.count ? 'info' : 'error');
         setText('');
@@ -168,6 +170,7 @@ function AddBox() {
   };
 
   const add = async (item) => {
+    setState({ playerJoined: true });
     await request({ t: 'player.add', item }).catch(() => {});
     toast('Adicionada: ' + item.title);
   };
@@ -248,6 +251,7 @@ export function PlayerDock() {
   const p = useStore((s) => s.player);
   const expanded = useStore((s) => s.playerExpanded);
   const showVideo = useStore((s) => s.playerShowVideo);
+  const joined = useStore((s) => s.playerJoined);
   const vol = useStore((s) => s.settings.musicVolume);
   useYouTubeSync(hostRef);
   const st = p && p.state;
@@ -305,6 +309,15 @@ export function PlayerDock() {
           )}
         </div>
         <div className="player-center">
+          {cur && !joined ? (
+            <div className="join-music">
+              <button className="btn primary" onClick={() => setState({ playerJoined: true })}>
+                <Icon name="music" size={16} /> Juntar-se à música
+              </button>
+              <span className="muted small">A sala tá ouvindo música. Só toca pra você se entrar.</span>
+            </div>
+          ) : (
+          <>
           <div className="player-buttons">
             <button className={'icon-btn' + (st?.shuffle ? ' on' : '')} title="Embaralhar" onClick={() => send({ t: 'player.shuffle' })}>
               <Icon name="shuffle" />
@@ -325,8 +338,15 @@ export function PlayerDock() {
             </button>
           </div>
           {cur && <Progress p={p} />}
+          </>
+          )}
         </div>
         <div className="player-right">
+          {joined && (
+            <button className="icon-btn" title="Sair da música (para de tocar só pra você)" onClick={() => setState({ playerJoined: false, playerShowVideo: false })}>
+              <Icon name="logout" />
+            </button>
+          )}
           <button
             className={'icon-btn' + (expanded && showVideo ? ' on' : '')}
             title={expanded && showVideo ? 'Esconder vídeo' : 'Ver vídeo'}

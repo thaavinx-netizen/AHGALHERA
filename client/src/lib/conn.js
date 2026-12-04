@@ -242,7 +242,7 @@ export function joinRoom(room) {
   const s = getState();
   if (s.currentRoom === room && s.voiceStatus !== 'off') return;
   voice.desiredRoom = room;
-  setState({ currentRoom: room, voiceStatus: 'connecting', player: null, playerExpanded: false });
+  setState({ currentRoom: room, voiceStatus: 'connecting', player: null, playerExpanded: false, playerJoined: false, playerShowVideo: false });
   send({ t: 'join', room });
 }
 
