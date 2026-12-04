@@ -1,7 +1,7 @@
 {
   "name": "ah-galhera-servidor",
   "productName": "Ah Galhera Servidor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Servidor do Ah Galhera",
   "main": "electron/main.cjs",
   "type": "commonjs",
@@ -14,7 +14,8 @@
   "dependencies": {
     "livekit-server-sdk": "2.20.1",
     "ws": "8.23.0",
-    "youtube-sr": "4.3.12"
+    "youtube-sr": "4.3.12",
+    "ytmusic-api": "6.0.0"
   },
   "devDependencies": {
     "electron": "45.4.1",
@@ -23,10 +24,32 @@
   "build": {
     "appId": "app.ahgalhera.servidor",
     "productName": "Ah Galhera Servidor",
-    "directories": { "output": "release" },
-    "files": ["src/**", "electron/**", "package.json"],
-    "extraResources": [{ "from": "bin", "to": "bin" }, { "from": "../assets/icon.ico", "to": "icon.ico" }, { "from": "../assets/tray.png", "to": "tray.png" }],
-    "win": { "target": "nsis", "icon": "../assets/icon.ico" },
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**",
+      "electron/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "bin",
+        "to": "bin"
+      },
+      {
+        "from": "../assets/icon.ico",
+        "to": "icon.ico"
+      },
+      {
+        "from": "../assets/tray.png",
+        "to": "tray.png"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "../assets/icon.ico"
+    },
     "nsis": {
       "oneClick": true,
       "perMachine": true,

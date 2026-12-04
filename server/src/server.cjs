@@ -393,9 +393,20 @@ function start({ dataDir, binDir, log = console.log } = {}) {
         case 'player.play':
           if (pr.room) players.get(pr.room).playItem(msg.id);
           return;
-        case 'player.ended':
-          if (pr.room) players.get(pr.room).ended(msg.id, !!msg.error);
+        case 'player.ended': {
+          if (!pr.room) return;
+          const p = players.get(pr.room);
+          const cur = p.current();
+          if (msg.error && cur && cur.id === msg.id) {
+            // Avisa a sala: o dono do vídeo não deixa tocar fora do YouTube.
+            for (const mk of roomMembers(pr.room)) {
+              const c = conns.get(mk);
+              if (c) send(c.ws, { t: 'notice', text: `"${cur.title}" não pode tocar fora do YouTube. Pulando.` });
+            }
+          }
+          p.ended(msg.id, !!msg.error);
           return;
+        }
       }
 
       if (!msg.t.startsWith('admin.') || !isAdmin) return;

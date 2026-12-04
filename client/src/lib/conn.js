@@ -198,6 +198,9 @@ function handle(msg) {
       }
       return;
     }
+    case 'notice':
+      toast(msg.text, 'info', 6000);
+      return;
     case 'kicked':
       voice.leave(true);
       toast('Você foi expulso da sala.', 'error');

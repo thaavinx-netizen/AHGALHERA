@@ -14,7 +14,7 @@
   --accent-soft: rgba(229, 50, 59, 0.16);
   --green: #3fb45f;
   --radius: 10px;
-  --bar-h: 100px;
+  --bar-h: 84px;
   color-scheme: dark;
 }
 
@@ -738,8 +738,28 @@ select:focus {
   gap: 16px;
   padding: 16px;
 }
-.player-video-slot {
+.player-cover-big {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+.player-cover-big img {
+  width: min(100%, 420px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  margin-bottom: 10px;
+}
+.player-cover-title {
+  font-size: 18px;
+  font-weight: 700;
+  max-width: 420px;
 }
 .player-side {
   width: 380px;
@@ -749,35 +769,21 @@ select:focus {
   min-height: 0;
   gap: 10px;
 }
+/* Player do YouTube invisível (toca o som; a interface mostra a capa). */
 .yt-host {
-  position: absolute;
-  left: 10px;
-  bottom: 10px;
-  width: 144px;
-  height: 81px;
-  border-radius: 6px;
-  overflow: hidden;
-  background: #000;
-  z-index: 6;
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 200px;
+  height: 200px;
+  opacity: 0;
   pointer-events: none;
-}
-.yt-host.big {
-  left: 16px;
-  top: 16px;
-  right: 412px;
-  bottom: calc(var(--bar-h) + 16px);
-  width: auto;
-  height: auto;
-  border-radius: var(--radius);
-}
-.yt-host.hidden {
-  visibility: hidden;
+  z-index: -1;
 }
 .yt-host iframe {
   width: 100%;
   height: 100%;
   border: 0;
-  display: block;
 }
 .player-bar {
   height: var(--bar-h);
@@ -789,8 +795,13 @@ select:focus {
   border-top: 1px solid var(--border);
 }
 .player-mini-slot {
-  width: 144px;
-  height: 81px;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--faint);
+  overflow: hidden;
   flex: none;
   border-radius: 6px;
   background: var(--bg3);
@@ -798,8 +809,10 @@ select:focus {
   position: relative;
   z-index: 7;
 }
-.player-dock.expanded .player-mini-slot {
-  background: var(--bg3) url() center no-repeat;
+.player-mini-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .player-info {
   width: 26%;

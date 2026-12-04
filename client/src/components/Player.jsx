@@ -256,16 +256,32 @@ export function PlayerDock() {
     <div className={'player-dock' + (expanded ? ' expanded' : '') + (cur ? '' : ' idle')}>
       {expanded && (
         <div className="player-panel">
-          <div className="player-video-slot" />
+          <div className="player-cover-big">
+            {cur ? (
+              <>
+                <img src={`https://i.ytimg.com/vi/${cur.videoId}/hqdefault.jpg`} alt="" />
+                <div className="player-cover-title">{cur.title}</div>
+                <div className="muted">{cur.channel}</div>
+              </>
+            ) : (
+              <div className="muted">
+                <Icon name="music" size={40} />
+                <p>Busque uma música pra começar.</p>
+              </div>
+            )}
+          </div>
           <div className="player-side">
             <AddBox />
             {p && <Queue p={p} />}
           </div>
         </div>
       )}
-      <div className={'yt-host' + (expanded ? ' big' : '') + (cur ? '' : ' hidden')} ref={hostRef} />
+      {/* O player do YouTube toca escondido; na tela aparece só a capa. */}
+      <div className="yt-host" ref={hostRef} aria-hidden="true" />
       <div className="player-bar">
-        <div className="player-mini-slot" onClick={() => setState({ playerExpanded: !expanded })} title={expanded ? 'Recolher' : 'Expandir'} />
+        <div className="player-mini-slot" onClick={() => setState({ playerExpanded: !expanded })} title={expanded ? 'Recolher' : 'Fila e busca'}>
+          {cur ? <img src={`https://i.ytimg.com/vi/${cur.videoId}/mqdefault.jpg`} alt="" /> : <Icon name="music" size={22} />}
+        </div>
         <div className="player-info" onClick={() => setState({ playerExpanded: !expanded })}>
           {cur ? (
             <>

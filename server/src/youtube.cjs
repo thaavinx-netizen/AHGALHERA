@@ -8,6 +8,31 @@ function sr() {
   return ytsr;
 }
 
+// YouTube Music: a busca só traz músicas (faixas oficiais), que quase sempre podem tocar fora do YouTube.
+let ytmPromise = null;
+function ytm() {
+  if (!ytmPromise) {
+    const YTMusic = require('ytmusic-api').default;
+    ytmPromise = new YTMusic().initialize({ GL: 'BR', HL: 'pt', timeout: 15000 }).catch((e) => {
+      ytmPromise = null;
+      throw e;
+    });
+  }
+  return ytmPromise;
+}
+
+function cleanYtm(s) {
+  if (!s || !s.videoId) return null;
+  const artists = (s.artists && s.artists.length ? s.artists : s.artist ? [s.artist] : []).map((a) => a.name).filter(Boolean);
+  return {
+    videoId: s.videoId,
+    title: s.name || s.title || 'Sem título',
+    channel: artists.join(', '),
+    duration: Math.round(s.duration || 0),
+    thumb: `https://i.ytimg.com/vi/${s.videoId}/mqdefault.jpg`,
+  };
+}
+
 function parseIsoDuration(iso) {
   const m = /P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(iso || '');
   if (!m) return 0;
@@ -87,6 +112,17 @@ class YouTube {
   }
 
   async search(query, limit = 8) {
+    try {
+      const songs = await (await ytm()).searchSongs(query);
+      const out = songs.map(cleanYtm).filter((v) => v && v.duration > 0).slice(0, limit);
+      if (out.length) return out;
+    } catch (e) {
+      this.log('YouTube Music falhou, usando busca normal: ' + e.message);
+    }
+    return this.searchVideos(query, limit);
+  }
+
+  async searchVideos(query, limit = 8) {
     if (this.getKey()) {
       const data = await this.api('/search', {
         part: 'snippet', type: 'video', videoEmbeddable: 'true', maxResults: String(limit), q: query,
@@ -137,8 +173,15 @@ class YouTube {
     return results.slice(0, 1);
   }
 
-  // "Relacionadas": busca por artista/canal da música que acabou de tocar.
+  // "Relacionadas": usa o "a seguir" do YouTube Music (rádio da música); se falhar, busca pelo artista.
   async related(item, recentIds) {
+    try {
+      const next = (await (await ytm()).getUpNexts(item.videoId)).map(cleanYtm).filter(Boolean);
+      const fresh = next.filter((r) => !recentIds.has(r.videoId) && r.duration > 0 && r.duration < 15 * 60);
+      if (fresh.length) return fresh[Math.floor(Math.random() * Math.min(fresh.length, 4))];
+    } catch (e) {
+      this.log('YouTube Music (relacionadas) falhou: ' + e.message);
+    }
     const artist = item.channel || item.title.split(' - ')[0];
     const results = await this.search(artist, 15);
     const fresh = results.filter((r) => !recentIds.has(r.videoId) && r.duration > 0 && r.duration < 15 * 60);
