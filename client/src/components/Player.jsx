@@ -247,6 +247,7 @@ export function PlayerDock() {
   const hostRef = useRef(null);
   const p = useStore((s) => s.player);
   const expanded = useStore((s) => s.playerExpanded);
+  const showVideo = useStore((s) => s.playerShowVideo);
   const vol = useStore((s) => s.settings.musicVolume);
   useYouTubeSync(hostRef);
   const st = p && p.state;
@@ -257,7 +258,12 @@ export function PlayerDock() {
       {expanded && (
         <div className="player-panel">
           <div className="player-cover-big">
-            {cur ? (
+            {cur && (
+              <button className="btn small video-toggle" onClick={() => setState({ playerShowVideo: !showVideo })}>
+                <Icon name={showVideo ? 'music' : 'eye'} size={14} /> {showVideo ? 'Ver capa' : 'Ver vídeo'}
+              </button>
+            )}
+            {cur && showVideo ? null : cur ? (
               <>
                 <img src={`https://i.ytimg.com/vi/${cur.videoId}/hqdefault.jpg`} alt="" />
                 <div className="player-cover-title">{cur.title}</div>
@@ -277,7 +283,7 @@ export function PlayerDock() {
         </div>
       )}
       {/* O player do YouTube toca escondido; na tela aparece só a capa. */}
-      <div className="yt-host" ref={hostRef} aria-hidden="true" />
+      <div className={'yt-host' + (expanded && showVideo && cur ? ' visible' : '')} ref={hostRef} aria-hidden="true" />
       <div className="player-bar">
         <div className="player-mini-slot" onClick={() => setState({ playerExpanded: !expanded })} title={expanded ? 'Recolher' : 'Fila e busca'}>
           {cur ? <img src={`https://i.ytimg.com/vi/${cur.videoId}/mqdefault.jpg`} alt="" /> : <Icon name="music" size={22} />}
@@ -321,6 +327,14 @@ export function PlayerDock() {
           {cur && <Progress p={p} />}
         </div>
         <div className="player-right">
+          <button
+            className={'icon-btn' + (expanded && showVideo ? ' on' : '')}
+            title={expanded && showVideo ? 'Esconder vídeo' : 'Ver vídeo'}
+            disabled={!cur}
+            onClick={() => setState(expanded && showVideo ? { playerShowVideo: false } : { playerExpanded: true, playerShowVideo: true })}
+          >
+            <Icon name="screen" />
+          </button>
           <Icon name={vol === 0 ? 'volumeOff' : 'volume'} />
           <Slider value={vol} label="Volume da música" onChange={(v) => setSettings({ musicVolume: v })} />
           <button className="icon-btn" title={expanded ? 'Recolher' : 'Fila e busca'} onClick={() => setState({ playerExpanded: !expanded })}>

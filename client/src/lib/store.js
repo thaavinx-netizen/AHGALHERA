@@ -31,6 +31,7 @@ let state = {
   chatOpen: true,
   player: null, // { room, state, receivedAt }
   playerExpanded: false,
+  playerShowVideo: false,
   modal: null, // settings | admin | share
   toasts: [],
   ctxMenu: null,
