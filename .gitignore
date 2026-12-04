@@ -1,0 +1,12 @@
+node_modules/
+dist/
+release/
+out/
+server/data/
+server/bin/
+client/bin/
+*.log
+.DS_Store
+native/audio-capture/*.exe
+native/audio-capture/*.obj
+lk/

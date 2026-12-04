@@ -1,0 +1,112 @@
+name: Build Windows
+
+# Gera os instaladores do app e do servidor.
+# - Rode manualmente em Actions > Build Windows > Run workflow, ou crie uma tag "v1.0.1".
+# - Com tag + segredo RELEASES_TOKEN, o instalador do app é publicado no repositório público
+#   de releases (é de lá que a atualização automática baixa).
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+env:
+  LIVEKIT_VERSION: v1.13.11
+  RELEASES_REPO: ah-galhera-releases
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            client/package-lock.json
+            server/package-lock.json
+
+      - name: Versão a partir da tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          (cd client && npm version --no-git-tag-version --allow-same-version "$VER")
+          (cd server && npm version --no-git-tag-version --allow-same-version "$VER")
+
+      - name: Configurar dono das atualizações
+        shell: bash
+        env:
+          OWNER: ${{ vars.RELEASES_OWNER || github.repository_owner }}
+          DEFAULT_SERVER: ${{ vars.DEFAULT_SERVER }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const f = "client/app-config.json";
+            const c = JSON.parse(fs.readFileSync(f, "utf8"));
+            c.updateOwner = process.env.OWNER;
+            c.updateRepo = process.env.RELEASES_REPO;
+            if (process.env.DEFAULT_SERVER) c.defaultServer = process.env.DEFAULT_SERVER;
+            fs.writeFileSync(f, JSON.stringify(c, null, 2));
+            console.log(c);
+          '
+
+      - name: Baixar LiveKit (servidor de voz/tela)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p lk server/bin client/bin
+          gh release download "$LIVEKIT_VERSION" -R livekit/livekit -p '*windows_amd64*' -D lk
+          cd lk && 7z x -y *.zip > /dev/null && ls -la
+          cp livekit-server.exe ../server/bin/
+
+      - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Compilar captura de áudio (process loopback)
+        shell: cmd
+        run: |
+          cd native\audio-capture
+          cl /nologo /O2 /EHsc /std:c++17 /utf-8 main.cpp /Fe:ahg-audio-capture.exe /link mmdevapi.lib ole32.lib user32.lib
+          copy ahg-audio-capture.exe ..\..\client\bin\
+
+      - name: App (cliente)
+        shell: bash
+        working-directory: client
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          OWNER: ${{ vars.RELEASES_OWNER || github.repository_owner }}
+        run: |
+          npm ci
+          npm run build
+          PUBLISH=never
+          if [[ "$GITHUB_REF" == refs/tags/v* && -n "$GH_TOKEN" ]]; then PUBLISH=always; fi
+          npx electron-builder --win nsis --publish "$PUBLISH" \
+            -c.publish.provider=github -c.publish.owner="$OWNER" -c.publish.repo="$RELEASES_REPO" -c.publish.releaseType=release
+
+      - name: Servidor
+        shell: bash
+        working-directory: server
+        run: |
+          npm ci
+          npx electron-builder --win nsis --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instaladores
+          path: |
+            client/release/*.exe
+            server/release/*.exe
+
+      - name: Release (repositório privado)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            client/release/*.exe
+            server/release/*.exe

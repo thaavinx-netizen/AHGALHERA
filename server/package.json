@@ -1,0 +1,37 @@
+{
+  "name": "ah-galhera-servidor",
+  "productName": "Ah Galhera Servidor",
+  "version": "1.0.0",
+  "description": "Servidor do Ah Galhera",
+  "main": "electron/main.cjs",
+  "type": "commonjs",
+  "private": true,
+  "scripts": {
+    "start": "node src/cli.cjs",
+    "app": "electron .",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "dependencies": {
+    "livekit-server-sdk": "2.20.1",
+    "ws": "8.23.0",
+    "youtube-sr": "4.3.12"
+  },
+  "devDependencies": {
+    "electron": "45.4.1",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "app.ahgalhera.servidor",
+    "productName": "Ah Galhera Servidor",
+    "directories": { "output": "release" },
+    "files": ["src/**", "electron/**", "package.json"],
+    "extraResources": [{ "from": "bin", "to": "bin" }, { "from": "../assets/icon.ico", "to": "icon.ico" }, { "from": "../assets/tray.png", "to": "tray.png" }],
+    "win": { "target": "nsis", "icon": "../assets/icon.ico" },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": true,
+      "include": "installer.nsh",
+      "artifactName": "AhGalhera-Servidor-Setup-${version}.${ext}"
+    }
+  }
+}

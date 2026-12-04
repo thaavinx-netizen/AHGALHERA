@@ -1,0 +1,64 @@
+{
+  "name": "ah-galhera",
+  "productName": "Ah Galhera",
+  "version": "1.0.0",
+  "description": "Ah Galhera — voz, tela e música com a galera",
+  "main": "electron/main.cjs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "app": "vite build && electron .",
+    "dist": "vite build && electron-builder --win nsis"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.12",
+    "uiohook-napi": "1.5.5"
+  },
+  "devDependencies": {
+    "@sapphi-red/web-noise-suppressor": "0.4.1",
+    "@vitejs/plugin-react": "6.3.0",
+    "electron": "45.4.1",
+    "electron-builder": "26.18.1",
+    "livekit-client": "2.24.1",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "vite": "8.3.8"
+  },
+  "build": {
+    "appId": "app.ahgalhera.cliente",
+    "productName": "Ah Galhera",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "electron/**",
+      "app-config.json",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "bin",
+        "to": "bin",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "../assets/icon.ico",
+        "to": "icon.ico"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "../assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "AhGalhera-Setup-${version}.${ext}"
+    }
+  }
+}
